@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PoliMusic - Vista Previa Song.aspx</title>
+<style>
+/* ============================================================
+   PolyMusic - Song Page Styles
+   Spotify-inspired dark UI with neon purple accents
+   ============================================================ */
+
+/* ---------- CSS Variables ---------- */
+:root {
+    --pm-bg: #0B0B12;
+    --pm-panel: #151521;
+    --pm-panel-hover: #1E1E2E;
+    --pm-purple: #A855F7;
+    --pm-violet: #7C3AED;
+    --pm-lavender: #C4B5FD;
+    --pm-text: #FFFFFF;
+    --pm-text-secondary: #A1A1B5;
+    --pm-border: #2A2A3A;
+    --pm-radius: 12px;
+    --pm-radius-sm: 8px;
+    --pm-sidebar-width: 240px;
+    --pm-player-height: 88px;
+    --pm-transition: all 0.2s ease;
+}
+
+/* ---------- Reset & Base ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background-color: var(--pm-bg);
+    color: var(--pm-text);
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+/* ---------- Top Navbar (simula Site.Master) ---------- */
+.pm-navbar {
+    background-color: #000000;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 999;
+}
+
+.pm-navbar-brand {
+    color: var(--pm-lavender);
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    margin-right: 32px;
+}
+
+.pm-navbar-nav {
+    display: flex;
+    list-style: none;
+    gap: 4px;
+}
+
+.pm-navbar-nav a {
+    color: rgba(255,255,255,0.65);
+    font-size: 14px;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: var(--pm-transition);
+}
+
+.pm-navbar-nav a:hover { color: var(--pm-purple); }
+
+/* ---------- Main layout ---------- */
+.polimusic-layout {
+    display: flex;
+    min-height: calc(100vh - 56px);
+    background-color: var(--pm-bg);
+    color: var(--pm-text);
+    margin-top: 56px;
+}
+
+/* ---------- Sidebar ---------- */
+.pm-sidebar {
+    width: var(--pm-sidebar-width);
+    background-color: var(--pm-panel);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 56px;
+    bottom: var(--pm-player-height);
+    left: 0;
+    z-index: 100;
+    overflow-y: auto;
+    transition: var(--pm-transition);
+}
+
+.pm-sidebar-header {
+    padding: 24px 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pm-logo-icon { font-size: 28px; color: var(--pm-purple); line-height: 1; }
+.pm-logo-text { font-size: 22px; font-weight: 700; color: var(--pm-text); letter-spacing: -0.5px; }
+
+.pm-sidebar-nav {
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pm-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: var(--pm-radius-sm);
+    color: var(--pm-text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: var(--pm-transition);
+    cursor: pointer;
+    position: relative;
+}
+
+.pm-nav-item:hover { color: var(--pm-text); background-color: var(--pm-panel-hover); }
+.pm-nav-item svg { flex-shrink: 0; opacity: 0.7; }
+.pm-nav-item:hover svg { opacity: 1; }
+
+.pm-nav-active {
+    color: var(--pm-text) !important;
+    background-color: rgba(168, 85, 247, 0.12) !important;
+}
+.pm-nav-active svg { opacity: 1; color: var(--pm-purple); }
+.pm-nav-active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 20px;
+    background-color: var(--pm-purple);
+    border-radius: 2px;
+}
+
+.pm-sidebar-divider { height: 1px; background-color: var(--pm-border); margin: 16px 20px; }
+.pm-sidebar-section-title {
+    padding: 0 20px 12px;
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--pm-text-secondary);
+}
+.pm-sidebar-playlists { padding: 0 12px; flex: 1; }
+.pm-playlist-item-empty {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--pm-text-secondary);
+    opacity: 0.6;
+}
+
+/* ---------- Main Content Area ---------- */
+.pm-main {
+    flex: 1;
+    margin-left: var(--pm-sidebar-width);
+    min-height: calc(100vh - 56px - var(--pm-player-height));
+    background: linear-gradient(180deg, #1A1A2E 0%, var(--pm-bg) 280px);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------- Header ---------- */
+.pm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    background: rgba(21, 21, 33, 0.6);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 56px;
+    z-index: 50;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.pm-header-left { display: flex; align-items: center; gap: 16px; }
+
+.pm-welcome-title { font-size: 24px; font-weight: 700; color: var(--pm-text); margin: 0; }
+.pm-welcome-subtitle { font-size: 14px; color: var(--pm-text-secondary); margin: 4px 0 0; }
+.pm-username { color: var(--pm-lavender); font-weight: 600; }
+
+.pm-header-right { display: flex; align-items: center; gap: 12px; }
+
+.pm-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--pm-panel);
+    border: 1px solid var(--pm-border);
+    border-radius: 30px;
+    padding: 6px 16px;
+    transition: var(--pm-transition);
+}
+
+.pm-search-box:focus-within {
+    border-color: var(--pm-purple);
+    box-shadow: 0 0 0 2px rgba(168,85,247,0.15);
+}
+
+.pm-search-box svg { color: var(--pm-text-secondary); flex-shrink: 0; }
+
+.pm-search-input {
+    background: transparent !important;
+    border: none !important;
+    color: var(--pm-text) !important;
+    font-size: 14px !important;
+    width: 220px;
+    outline: none;
+    padding: 6px 4px;
+}
+
+.pm-search-input::placeholder { color: var(--pm-text-secondary); }
+
+.pm-btn-search {
+    background-color: var(--pm-purple);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--pm-transition);
+}
+
+.pm-btn-search:hover { background-color: var(--pm-violet); }
+
+/* ---------- Cards Section ---------- */
+.pm-cards-section { padding: 8px 32px 24px; }
+.pm-section-header { margin-bottom: 20px; }
+.pm-section-title { font-size: 20px; font-weight: 700; color: var(--pm-text); margin: 0; }
+
+.pm-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+}
+
+/* ---------- Song Card ---------- */
+.pm-card {
+    background-color: var(--pm-panel);
+    border-radius: var(--pm-radius);
+    padding: 16px;
+    transition: var(--pm-transition);
+    cursor: pointer;
+}
+
+.pm-card:hover { background-color: var(--pm-panel-hover); transform: translateY(-4px); }
+
+.pm-card-cover-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--pm-radius-sm);
+    overflow: hidden;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--pm-violet), var(--pm-purple));
+}
+
+.pm-card-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.pm-card-play {
+    position: absolute;
+    bottom: 8px; right: 8px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background-color: var(--pm-purple);
+    color: #fff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: var(--pm-transition);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+}
+
+.pm-card:hover .pm-card-play { opacity: 1; transform: translateY(0); }
+.pm-card-play:hover { background-color: var(--pm-violet); transform: scale(1.08); }
+
+.pm-card-title {
+    font-size: 14px; font-weight: 600; color: var(--pm-text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px;
+}
+.pm-card-artist { font-size: 12px; color: var(--pm-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-card-album { font-size: 11px; color: var(--pm-text-secondary); opacity: 0.7; margin-top: 2px; }
+
+/* ---------- Table Section ---------- */
+.pm-table-section { padding: 8px 32px calc(var(--pm-player-height) + 32px); flex: 1; }
+
+.pm-grid-wrapper { background-color: var(--pm-panel); border-radius: var(--pm-radius); overflow: hidden; }
+
+table.pm-gridview { width: 100%; border-collapse: collapse; }
+
+.pm-gridview th {
+    background-color: rgba(168,85,247,0.08);
+    color: var(--pm-text-secondary);
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 14px 16px; text-align: left;
+    border-bottom: 1px solid var(--pm-border);
+}
+
+.pm-gridview td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--pm-border);
+    color: var(--pm-text); font-size: 14px;
+    vertical-align: middle;
+}
+
+.pm-grid-row { background-color: transparent; transition: var(--pm-transition); }
+.pm-grid-row:hover { background-color: var(--pm-panel-hover) !important; }
+.pm-grid-row-alt { background-color: rgba(255,255,255,0.015); transition: var(--pm-transition); }
+.pm-grid-row-alt:hover { background-color: var(--pm-panel-hover) !important; }
+
+.pm-cover-wrapper {
+    position: relative; width: 48px; height: 48px;
+    border-radius: 6px; overflow: hidden;
+    background: linear-gradient(135deg, var(--pm-violet), var(--pm-purple));
+}
+
+.pm-btn-play {
+    display: inline-flex; align-items: center; gap: 6px;
+    background-color: rgba(168,85,247,0.15);
+    color: var(--pm-purple);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: var(--pm-transition);
+}
+
+.pm-btn-play:hover { background-color: var(--pm-purple); color: #fff; border-color: var(--pm-purple); }
+
+/* ---------- Bottom Player ---------- */
+.pm-player {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--pm-player-height);
+    background-color: var(--pm-panel);
+    border-top: 1px solid var(--pm-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 200;
+}
+
+.pm-player-info { display: flex; align-items: center; gap: 12px; width: 30%; min-width: 200px; }
+.pm-player-cover {
+    width: 56px; height: 56px; border-radius: 6px; overflow: hidden; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--pm-violet), var(--pm-purple));
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.6);
+}
+.pm-player-meta { overflow: hidden; }
+.pm-player-title { font-size: 14px; font-weight: 600; color: var(--pm-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-player-artist { font-size: 12px; color: var(--pm-text-secondary); }
+
+.pm-player-controls { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; max-width: 580px; }
+.pm-player-buttons { display: flex; align-items: center; gap: 16px; }
+.pm-player-btn {
+    background: none; border: none; color: var(--pm-text-secondary);
+    cursor: pointer; padding: 6px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--pm-transition);
+}
+.pm-player-btn:hover { color: var(--pm-text); }
+.pm-play-pause-btn {
+    width: 40px; height: 40px;
+    background-color: var(--pm-text); color: var(--pm-bg);
+}
+.pm-play-pause-btn:hover { background-color: var(--pm-lavender); transform: scale(1.06); }
+
+.pm-player-progress { display: flex; align-items: center; gap: 10px; width: 100%; }
+.pm-time { font-size: 11px; color: var(--pm-text-secondary); min-width: 36px; text-align: center; }
+.pm-progress-bar { flex: 1; height: 4px; background-color: var(--pm-border); border-radius: 2px; position: relative; cursor: pointer; }
+.pm-progress-fill { height: 100%; background-color: var(--pm-purple); border-radius: 2px; width: 35%; }
+
+.pm-player-volume { display: flex; align-items: center; gap: 8px; width: 20%; min-width: 120px; justify-content: flex-end; color: var(--pm-text-secondary); }
+.pm-volume-bar { width: 90px; height: 4px; background-color: var(--pm-border); border-radius: 2px; position: relative; }
+.pm-volume-fill { height: 100%; background-color: var(--pm-text-secondary); border-radius: 2px; width: 70%; }
+
+/* ---------- Info Banner ---------- */
+.info-banner {
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin: 0 32px 16px;
+    font-size: 13px;
+    color: var(--pm-lavender);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Top Navbar (simula Site.Master) ===== -->
+<nav class="pm-navbar">
+    <a class="pm-navbar-brand">PoliMusic &ndash; Jhordy.Parra</a>
+    <ul class="pm-navbar-nav">
+        <li><a href="#">Inicio</a></li>
+        <li><a href="#" style="color: #A855F7;">Canciones</a></li>
+        <li><a href="#">Acerca de</a></li>
+        <li><a href="#">Contacto</a></li>
+        <li><a href="#">Cerrar Sesi&oacute;n</a></li>
+    </ul>
+</nav>
+
+<!-- ===== Main Layout ===== -->
+<div class="polimusic-layout">
+
+    <!-- Sidebar -->
+    <aside class="pm-sidebar">
+        <div class="pm-sidebar-header">
+            <span class="pm-logo-icon">&#9835;</span>
+            <span class="pm-logo-text">PoliMusic</span>
+        </div>
+        <nav class="pm-sidebar-nav">
+            <a href="#" class="pm-nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h4v-6h6v6h4V10"/></svg>
+                <span>Inicio</span>
+            </a>
+            <a href="#" class="pm-nav-item pm-nav-active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Canciones</span>
+            </a>
+            <a href="#" class="pm-nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 012-2h14v18l-8-4-8 4z"/></svg>
+                <span>Biblioteca</span>
+            </a>
+        </nav>
+        <div class="pm-sidebar-divider"></div>
+        <div class="pm-sidebar-section-title">Playlists</div>
+        <div class="pm-sidebar-playlists">
+            <div class="pm-playlist-item-empty">No hay playlists creadas</div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="pm-main">
+        <!-- Header -->
+        <header class="pm-header">
+            <div class="pm-header-left">
+                <div class="pm-welcome">
+                    <h1 class="pm-welcome-title">Explorar canciones</h1>
+                    <p class="pm-welcome-subtitle">Bienvenido, <span class="pm-username">username1</span></p>
+                </div>
+            </div>
+            <div class="pm-header-right">
+                <div class="pm-search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" class="pm-search-input" placeholder="Buscar canciones..." />
+                    <button class="pm-btn-search">Buscar</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Info Banner -->
+        <div class="info-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Vista previa con datos de ejemplo. Al ejecutar en Visual Studio, los datos se cargaran desde SQL Server via BLL &rarr; DAL.
+        </div>
+
+        <!-- Cards Section -->
+        <section class="pm-cards-section">
+            <div class="pm-section-header">
+                <h2 class="pm-section-title">Canciones destacadas</h2>
+            </div>
+            <div class="pm-cards-grid">
+                <!-- Card 1 -->
+                <div class="pm-card">
+                    <div class="pm-card-cover-wrapper">
+                        <div class="pm-card-cover" style="background: linear-gradient(135deg, #7C3AED, #A855F7);"></div>
+                        <button class="pm-card-play">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+                    <div class="pm-card-title">Adventure</div>
+                    <div class="pm-card-artist">Benjamin Tissot</div>
+                    <div class="pm-card-album">Bensound Vol.1</div>
+                </div>
+                <!-- Card 2 -->
+                <div class="pm-card">
+                    <div class="pm-card-cover-wrapper">
+                        <div class="pm-card-cover" style="background: linear-gradient(135deg, #6366F1, #8B5CF6);"></div>
+                        <button class="pm-card-play">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+                    <div class="pm-card-title">Summer Nights</div>
+                    <div class="pm-card-artist">Electronic Dreams</div>
+                    <div class="pm-card-album">Midnight Collection</div>
+                </div>
+                <!-- Card 3 -->
+                <div class="pm-card">
+                    <div class="pm-card-cover-wrapper">
+                        <div class="pm-card-cover" style="background: linear-gradient(135deg, #EC4899, #8B5CF6);"></div>
+                        <button class="pm-card-play">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+                    <div class="pm-card-title">Purple Rain</div>
+                    <div class="pm-card-artist">Prince Tribute</div>
+                    <div class="pm-card-album">Classics Reborn</div>
+                </div>
+                <!-- Card 4 -->
+                <div class="pm-card">
+                    <div class="pm-card-cover-wrapper">
+                        <div class="pm-card-cover" style="background: linear-gradient(135deg, #F59E0B, #EF4444);"></div>
+                        <button class="pm-card-play">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+                    <div class="pm-card-title">Electric Soul</div>
+                    <div class="pm-card-artist">The Voltage</div>
+                    <div class="pm-card-album">High Energy</div>
+                </div>
+                <!-- Card 5 -->
+                <div class="pm-card">
+                    <div class="pm-card-cover-wrapper">
+                        <div class="pm-card-cover" style="background: linear-gradient(135deg, #10B981, #06B6D4);"></div>
+                        <button class="pm-card-play">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+                    <div class="pm-card-title">Ocean Waves</div>
+                    <div class="pm-card-artist">Calm Collective</div>
+                    <div class="pm-card-album">Nature Sounds</div>
+                </div>
+                <!-- Card 6 -->
+                <div class="pm-card">
+                    <div class="pm-card-cover-wrapper">
+                        <div class="pm-card-cover" style="background: linear-gradient(135deg, #A855F7, #EC4899);"></div>
+                        <button class="pm-card-play">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+                    <div class="pm-card-title">Neon Lights</div>
+                    <div class="pm-card-artist">Synthwave Era</div>
+                    <div class="pm-card-album">Retrowave</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Table Section -->
+        <section class="pm-table-section">
+            <div class="pm-section-header">
+                <h2 class="pm-section-title">Listado de canciones</h2>
+            </div>
+            <div class="pm-grid-wrapper">
+                <table class="pm-gridview">
+                    <thead>
+                        <tr>
+                            <th style="width:48px; text-align:center;">#</th>
+                            <th style="width:72px;">Portada</th>
+                            <th>Canci&oacute;n</th>
+                            <th>Artista</th>
+                            <th>&Aacute;lbum</th>
+                            <th style="width:120px; text-align:center;">Reprod.</th>
+                            <th style="width:120px; text-align:center;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="pm-grid-row">
+                            <td style="text-align:center; color:var(--pm-text-secondary);">1</td>
+                            <td><div class="pm-cover-wrapper" style="background: linear-gradient(135deg, #7C3AED, #A855F7);"></div></td>
+                            <td>Adventure</td>
+                            <td><span style="color:var(--pm-text-secondary);">Benjamin Tissot</span></td>
+                            <td>Bensound Vol.1</td>
+                            <td style="text-align:center; color:var(--pm-text-secondary);">342</td>
+                            <td style="text-align:center;"><button class="pm-btn-play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Reproducir</button></td>
+                        </tr>
+                        <tr class="pm-grid-row-alt">
+                            <td style="text-align:center; color:var(--pm-text-secondary);">2</td>
+                            <td><div class="pm-cover-wrapper" style="background: linear-gradient(135deg, #6366F1, #8B5CF6);"></div></td>
+                            <td>Electric Soul</td>
+                            <td><span style="color:var(--pm-text-secondary);">The Voltage</span></td>
+                            <td>High Energy</td>
+                            <td style="text-align:center; color:var(--pm-text-secondary);">189</td>
+                            <td style="text-align:center;"><button class="pm-btn-play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Reproducir</button></td>
+                        </tr>
+                        <tr class="pm-grid-row">
+                            <td style="text-align:center; color:var(--pm-text-secondary);">3</td>
+                            <td><div class="pm-cover-wrapper" style="background: linear-gradient(135deg, #EC4899, #8B5CF6);"></div></td>
+                            <td>Neon Lights</td>
+                            <td><span style="color:var(--pm-text-secondary);">Synthwave Era</span></td>
+                            <td>Retrowave</td>
+                            <td style="text-align:center; color:var(--pm-text-secondary);">521</td>
+                            <td style="text-align:center;"><button class="pm-btn-play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Reproducir</button></td>
+                        </tr>
+                        <tr class="pm-grid-row-alt">
+                            <td style="text-align:center; color:var(--pm-text-secondary);">4</td>
+                            <td><div class="pm-cover-wrapper" style="background: linear-gradient(135deg, #F59E0B, #EF4444);"></div></td>
+                            <td>Ocean Waves</td>
+                            <td><span style="color:var(--pm-text-secondary);">Calm Collective</span></td>
+                            <td>Nature Sounds</td>
+                            <td style="text-align:center; color:var(--pm-text-secondary);">97</td>
+                            <td style="text-align:center;"><button class="pm-btn-play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Reproducir</button></td>
+                        </tr>
+                        <tr class="pm-grid-row">
+                            <td style="text-align:center; color:var(--pm-text-secondary);">5</td>
+                            <td><div class="pm-cover-wrapper" style="background: linear-gradient(135deg, #10B981, #06B6D4);"></div></td>
+                            <td>Purple Rain</td>
+                            <td><span style="color:var(--pm-text-secondary);">Prince Tribute</span></td>
+                            <td>Classics Reborn</td>
+                            <td style="text-align:center; color:var(--pm-text-secondary);">876</td>
+                            <td style="text-align:center;"><button class="pm-btn-play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Reproducir</button></td>
+                        </tr>
+                        <tr class="pm-grid-row-alt">
+                            <td style="text-align:center; color:var(--pm-text-secondary);">6</td>
+                            <td><div class="pm-cover-wrapper" style="background: linear-gradient(135deg, #A855F7, #EC4899);"></div></td>
+                            <td>Summer Nights</td>
+                            <td><span style="color:var(--pm-text-secondary);">Electronic Dreams</span></td>
+                            <td>Midnight Collection</td>
+                            <td style="text-align:center; color:var(--pm-text-secondary);">445</td>
+                            <td style="text-align:center;"><button class="pm-btn-play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Reproducir</button></td>
+                        </tr>
+                        <tr class="pm-grid-row">
+                            <td style="text-align:center; color:var(--pm-text-secondary);">7</td>
+                            <td><div class="pm-cover-wrapper" style="background: linear-gradient(135deg, #3B82F6, #6366F1);"></div></td>
+                            <td>Velvet Sky</td>
+                            <td><span style="color:var(--pm-text-secondary);">Blue Horizon</span></td>
+                            <td>Dreamscapes</td>
+                            <td style="text-align:center; color:var(--pm-text-secondary);">213</td>
+                            <td style="text-align:center;"><button class="pm-btn-play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Reproducir</button></td>
+                        </tr>
+                        <tr class="pm-grid-row-alt">
+                            <td style="text-align:center; color:var(--pm-text-secondary);">8</td>
+                            <td><div class="pm-cover-wrapper" style="background: linear-gradient(135deg, #F97316, #F59E0B);"></div></td>
+                            <td>Wildfire</td>
+                            <td><span style="color:var(--pm-text-secondary);">Ember &amp; Ash</span></td>
+                            <td>Burn Bright</td>
+                            <td style="text-align:center; color:var(--pm-text-secondary);">1024</td>
+                            <td style="text-align:center;"><button class="pm-btn-play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Reproducir</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- ===== Bottom Player ===== -->
+<div class="pm-player">
+    <div class="pm-player-info">
+        <div class="pm-player-cover">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="pm-player-meta">
+            <div class="pm-player-title">Adventure</div>
+            <div class="pm-player-artist">Benjamin Tissot</div>
+        </div>
+    </div>
+    <div class="pm-player-controls">
+        <div class="pm-player-buttons">
+            <button class="pm-player-btn" title="Anterior">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button class="pm-player-btn pm-play-pause-btn" title="Reproducir/Pausar">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="pm-player-btn" title="Siguiente">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+        </div>
+        <div class="pm-player-progress">
+            <span class="pm-time">1:12</span>
+            <div class="pm-progress-bar">
+                <div class="pm-progress-fill"></div>
+            </div>
+            <span class="pm-time">3:28</span>
+        </div>
+    </div>
+    <div class="pm-player-volume">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+        <div class="pm-volume-bar">
+            <div class="pm-volume-fill"></div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
