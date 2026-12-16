@@ -1,0 +1,35 @@
+@MicroserviceSongV5_HostAddress = http://localhost:5289
+
+### Get all songs
+GET {{MicroserviceSongV5_HostAddress}}/api/songs
+Accept: application/json
+
+### Get a song by ID
+GET {{MicroserviceSongV5_HostAddress}}/api/songs/1
+Accept: application/json
+
+### Create a song
+POST {{MicroserviceSongV5_HostAddress}}/api/songs
+Content-Type: application/json
+
+{
+  "SONG_NAME": "My New Song",
+  "SONG_PATH": "~/songFiles/my-new-song.mp3",
+  "PLAYS": 0
+}
+
+### Update a song
+PUT {{MicroserviceSongV5_HostAddress}}/api/songs/1
+Content-Type: application/json
+
+{
+  "SONG_NAME": "My Updated Song",
+  "SONG_PATH": "~/songFiles/my-updated-song.mp3",
+  "PLAYS": 10
+}
+
+### Delete a song
+DELETE {{MicroserviceSongV5_HostAddress}}/api/songs/1
+
+### Swagger UI (Development only)
+GET {{MicroserviceSongV5_HostAddress}}/swagger/index.html
