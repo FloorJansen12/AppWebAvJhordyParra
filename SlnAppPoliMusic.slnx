@@ -2,6 +2,10 @@
   <Folder Name="/MicroserviceSongV5_NET10_MINIMALAPI/">
     <Project Path="MicroserviceSongV5/MicroserviceSongV5.csproj" />
   </Folder>
+  <Folder Name="/MicroserviceSongControllerV5_NET10_CONTROLLERS/">
+    <Project Path="MicroserviceSongControllerV5/MicroserviceSongControllerV5.csproj" />
+    <Project Path="MicroserviceSongControllerV5.Tests/MicroserviceSongControllerV5.Tests.csproj" />
+  </Folder>
   <Folder Name="/WebAppPoliMusicV2_ASPX_F2.0/">
     <Project Path="WebAppPoliMusicV2/WebAppPoliMusicV2.csproj" Id="66589c46-88c2-4335-9ca8-abe3b92191ec" />
   </Folder>

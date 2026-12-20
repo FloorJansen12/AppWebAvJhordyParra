@@ -1,0 +1,84 @@
+@host = https://localhost:7073
+@songId = 1
+
+### GET /api/song - Obtener todas las canciones (200 OK)
+GET {{host}}/api/song
+Accept: application/json
+
+### GET /api/song/{id} - Obtener una canción existente (200 OK)
+GET {{host}}/api/song/{{songId}}
+Accept: application/json
+
+### GET /api/song/{id} - Canción inexistente (404 Not Found)
+GET {{host}}/api/song/999999
+Accept: application/json
+
+### GET /api/song/{id} - Identificador no positivo (400 Bad Request)
+GET {{host}}/api/song/0
+Accept: application/json
+
+### POST /api/song - Crear una canción (201 Created + Location)
+# Guarde el idSong devuelto y actualice @songId para las siguientes pruebas.
+POST {{host}}/api/song
+Content-Type: application/json
+
+{
+  "songName": "Example Song",
+  "songPath": "C:/Music/example.mp3",
+  "plays": 0
+}
+
+### PUT /api/song/{id} - Actualizar una canción existente (200 OK)
+PUT {{host}}/api/song/{{songId}}
+Content-Type: application/json
+
+{
+  "songName": "Example Song (Remastered)",
+  "songPath": "C:/Music/example-remastered.mp3",
+  "plays": 15
+}
+
+### DELETE /api/song/{id} - Eliminar una canción existente (204 No Content)
+DELETE {{host}}/api/song/{{songId}}
+
+### POST /api/song - Datos inválidos: nombre vacío y plays negativo (400 Bad Request)
+POST {{host}}/api/song
+Content-Type: application/json
+
+{
+  "songName": "",
+  "songPath": "C:/Music/example.mp3",
+  "plays": -1
+}
+
+### POST /api/song - Intento de asignar la clave primaria (400 Bad Request)
+POST {{host}}/api/song
+Content-Type: application/json
+
+{
+  "idSong": 500,
+  "songName": "Forbidden Id",
+  "songPath": "C:/Music/forbidden.mp3",
+  "plays": 1
+}
+
+### PUT /api/song/{id} - Intento de cambiar la clave primaria desde el cuerpo (400 Bad Request)
+PUT {{host}}/api/song/{{songId}}
+Content-Type: application/json
+
+{
+  "idSong": 500,
+  "songName": "Hijacked",
+  "songPath": "C:/Music/hijacked.mp3",
+  "plays": 99
+}
+
+### PUT /api/song/{id} - Identificador de ruta inexistente (404 Not Found)
+PUT {{host}}/api/song/999999
+Content-Type: application/json
+
+{
+  "songName": "Ghost",
+  "songPath": "C:/Music/ghost.mp3",
+  "plays": 1
+}
